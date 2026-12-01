@@ -62,10 +62,4 @@ class JournalController extends Controller
         return response()->json(['message'=>'Journal deleted successfully'], 200);
     }
 
-    public function show(Journal $journal) {
-        if ($journal->user_id !== auth()->id()) {
-            abort(403);
-        }
-        return response()->json($journal);
-    }
 }

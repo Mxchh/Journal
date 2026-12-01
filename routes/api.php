@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ForgotPasswordController;
 use App\Http\Controllers\Api\JournalController;
 use App\Http\Controllers\Api\MoodController;
+use App\Http\Controllers\api\PlannerController;
 use App\Http\Controllers\Api\StatisticController;
 use App\Http\Controllers\Api\StreakController;
 use App\Http\Controllers\Api\UserController;
@@ -39,6 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/statistics/active-days', [StatisticController::class, 'activeDays']);
     Route::get('/profile/{user}', [UserController::class, 'show']);
     Route::patch('/profile/{user}', [UserController::class, 'updateProfile']);
+    Route::apiResource('/planners', PlannerController::class);
 
     Route::middleware(['role:admin'])->group(function () {
         Route::apiResource('moods', MoodController::class)->except(['index']);
