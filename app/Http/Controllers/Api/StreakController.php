@@ -37,13 +37,16 @@ class StreakController extends Controller
             }
         }
         $weeklyDays = [];
+        $weekDates = [];
         $monday = Carbon::today('Asia/Kuala_Lumpur')->startOfWeek(Carbon::MONDAY);
         for ($i = 0; $i < 7; $i++) {
-            $date = $monday->copy()->addDays($i)->toDateString();
+            $dayDate = $monday->copy()->addDays($i);
+            $date = $dayDate->toDateString();
 
             $exists = $days->contains($date);
 
-            $weeklyDays[] =$exists;
+            $weeklyDays[] = $exists;
+            $weekDates[] = $dayDate->day;
         }
 
         return response()->json([
@@ -52,6 +55,7 @@ class StreakController extends Controller
             ->filter()
             ->count(),
             'week_days'=>$weeklyDays,
+            'week_dates'=>$weekDates,
         ]);
     }
 }

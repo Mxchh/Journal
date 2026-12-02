@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Journal;
+use Carbon\Carbon;
 
 class StatisticController extends Controller
 {
@@ -48,13 +49,18 @@ class StatisticController extends Controller
 
     public function writingRhythm()
     {
-        $data = Journal::where('user_id', auth()->id())
-            ->selectRaw('DAY(`date`) as day, COUNT(*) as total')
+        $entries = Journal::where('user_id', auth()->id())
             ->whereMonth('date', now()->month)
             ->whereYear('date', now()->year)
-            ->groupBy('day')
-            ->orderBy('day')
-            ->get();
+            ->get(['date']);
+
+        $data = $entries
+            ->groupBy(fn ($journal) => Carbon::parse($journal->date)->day)
+            ->map(fn ($journals, $day) => [
+                'day' => (int) $day,
+                'total' => $journals->count(),
+            ])
+            ->values();
 
         return response()->json($data);
     }
@@ -62,9 +68,10 @@ class StatisticController extends Controller
     public function activeDays()
     {
         $days = Journal::where('user_id', auth()->id())
-            ->selectRaw('DATE(`date`) as day')
-            ->distinct()
-            ->pluck('day');
+            ->get(['date'])
+            ->map(fn ($journal) => Carbon::parse($journal->date)->toDateString())
+            ->unique()
+            ->values();
 
         return response()->json($days);
     }
