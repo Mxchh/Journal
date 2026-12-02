@@ -41,17 +41,17 @@ class StatisticController extends Controller
             ->first();
 
         return response()->json([
-            'mood' => $mostUsedMood->mood,
-            'count' => $mostUsedMood->total,
+            'mood' => $mostUsedMood?->mood ?? 'No entries yet',
+            'count' => $mostUsedMood?->total ?? 0,
         ]);
     }
 
     public function writingRhythm()
     {
         $data = Journal::where('user_id', auth()->id())
-            ->selectRaw('DAY(created_at) as day, COUNT(*) as total')
-            ->whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
+            ->selectRaw('DAY(`date`) as day, COUNT(*) as total')
+            ->whereMonth('date', now()->month)
+            ->whereYear('date', now()->year)
             ->groupBy('day')
             ->orderBy('day')
             ->get();
@@ -62,7 +62,7 @@ class StatisticController extends Controller
     public function activeDays()
     {
         $days = Journal::where('user_id', auth()->id())
-            ->selectRaw('DATE(created_at) as day')
+            ->selectRaw('DATE(`date`) as day')
             ->distinct()
             ->pluck('day');
 
