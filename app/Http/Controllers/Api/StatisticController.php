@@ -10,9 +10,13 @@ class StatisticController extends Controller
 {
     public function entries()
     {
+        $timezone = 'Asia/Kuala_Lumpur';
+        $monthStart = Carbon::now($timezone)->startOfMonth()->setTimezone('UTC');
+        $nextMonthStart = $monthStart->copy()->addMonth();
+
         $totalJournals = Journal::where('user_id', auth()->id())
-            ->whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
+            ->where('created_at', '>=', $monthStart)
+            ->where('created_at', '<', $nextMonthStart)
             ->count();
 
         return response()->json([
@@ -49,13 +53,16 @@ class StatisticController extends Controller
 
     public function writingRhythm()
     {
+        $timezone = 'Asia/Kuala_Lumpur';
+        $monthStart = Carbon::now($timezone)->startOfMonth()->setTimezone('UTC');
+        $nextMonthStart = $monthStart->copy()->addMonth();
         $entries = Journal::where('user_id', auth()->id())
-            ->whereMonth('date', now()->month)
-            ->whereYear('date', now()->year)
-            ->get(['date']);
+            ->where('created_at', '>=', $monthStart)
+            ->where('created_at', '<', $nextMonthStart)
+            ->get(['created_at']);
 
         $data = $entries
-            ->groupBy(fn ($journal) => Carbon::parse($journal->date)->day)
+            ->groupBy(fn ($journal) => Carbon::parse($journal->created_at, 'UTC')->setTimezone($timezone)->day)
             ->map(fn ($journals, $day) => [
                 'day' => (int) $day,
                 'total' => $journals->count(),
@@ -68,8 +75,8 @@ class StatisticController extends Controller
     public function activeDays()
     {
         $days = Journal::where('user_id', auth()->id())
-            ->get(['date'])
-            ->map(fn ($journal) => Carbon::parse($journal->date)->toDateString())
+            ->get(['created_at'])
+            ->map(fn ($journal) => Carbon::parse($journal->created_at, 'UTC')->setTimezone('Asia/Kuala_Lumpur')->toDateString())
             ->unique()
             ->values();
 
