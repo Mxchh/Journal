@@ -9,8 +9,12 @@ use Illuminate\Validation\Rule;
 
 class MoodController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $query = Mood::all();
+        if($request->filled('search')) {
+            $query->where('title', 'like', '%', $request->search . '%');
+        }
         return response()->json(Mood::all());
     }
 
