@@ -5,7 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ForgotPasswordController;
 use App\Http\Controllers\Api\JournalController;
 use App\Http\Controllers\Api\MoodController;
-use App\Http\Controllers\api\PlannerController;
+use App\Http\Controllers\Api\PlannerController;
 use App\Http\Controllers\Api\StatisticController;
 use App\Http\Controllers\Api\StreakController;
 use App\Http\Controllers\Api\UserController;
